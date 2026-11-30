@@ -202,7 +202,7 @@ body.portrait:not(.playing) #rot{display:none}
   </div>
   <button id="snd" aria-label="Sound on or off">♪</button>
   <button id="autoWalk" aria-label="He walks on by himself"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
-  <div id="build">build 672 · Nov 30 2026</div>
+  <div id="build">build 673 · Nov 30 2026</div>
 </div></div>
 <div id="rot">Turn your phone sideways for a bigger picture</div>
 <div id="opening"><div class="ot">The Pilgrim&#8217;s Progress<div class="os">Touch to open the book</div></div></div>
@@ -2747,28 +2747,42 @@ for (const b of document.querySelectorAll('#levels .lv')) { b.classList.toggle('
 // the second ridge, made to glow by the dark round it (Kuindzhi), and the pilgrim small on a near ridge at the left
 // third (his own outline, PILGRIM_P, traced from his walk). Drawn into the box X0, Y0, w, h; returns where the light is.
 const PILGRIM_P = [13,-100,10,-100,1,-91,-1,-92,-5,-92,-9,-90,-11,-88,-11,-83,-19,-76,-21,-71,-21,-70,-22,-66,-21,-61,-17,-56,-13,-55,-15,-50,-23,-37,-21,-35,-22,-31,-19,-29,-19,-27,-18,-25,-19,-20,-17,-19,-16,-17,-19,-14,-21,-14,-23,-11,-21,-7,-20,-4,-17,0,-15,-1,-17,-4,-15,-11,-9,-17,-2,-15,-1,-14,0,-15,5,-15,5,-9,4,-5,5,-2,15,-1,19,-2,17,-4,14,-4,12,-5,10,-9,11,-17,15,-17,15,-31,13,-42,12,-44,12,-63,13,-71,13,-80,14,-83,18,-88,19,-95,18,-98];
-const COVER_WIN = { hor: .7, lx: .67, px: .24, pk: 4 };
+const COVER_WIN = { hor: .74, lx: .67, px: .24, pk: 3 };
+// build 673 (owner: "not sure about opening still - can you give artists perspective", then "A-C please"): (A) the sky
+// stays night down to the horizon, with stars low, so a sideways screen (which shows only a band of the window) still
+// sees night; (B) four ridges, each its own silhouette (a far range with a notch under the light, a long low ridge, a
+// shoulder falling from the left, the near rise he walks), pale far to near-black near, mist only in the valleys;
+// (C) the far light small and crisp, wholly in view just above the far range, the land round it darkened (Kuindzhi).
 function nightLand(x, X0, Y0, w, h, o) {
   let sd = 7, pyOut = 0; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const hor = Y0 + h * (o.hor || .66), lx = X0 + w * (o.lx || .68), ly = hor - h * .045, u = h / 390;
-  let g = x.createLinearGradient(0, Y0, 0, hor); g.addColorStop(0, '#0d1524'); g.addColorStop(.45, '#22344f'); g.addColorStop(.8, '#666e84'); g.addColorStop(1, '#c4b5a4'); x.fillStyle = g; x.fillRect(X0, Y0, w, h);
-  const ns = Math.round(70 * Math.max(1, w / h));
-  for (let i = 0; i < ns; i++) { const sy = R() * (hor - Y0) * .62, sa = (.12 + .6 * R()) * (1 - sy / ((hor - Y0) * .62)); x.fillStyle = 'rgba(235,238,250,' + sa.toFixed(3) + ')'; x.beginPath(); x.arc(X0 + R() * w, Y0 + sy, (.4 + R() * .8) * u, 0, 7); x.fill(); }
-  const cols = ['#878b9c', '#6b7286', '#525a70', '#3a4156', '#252a39', '#131621'], N = Math.ceil(w / 3);
-  for (let k = 0; k < 6; k++) { const y0 = hor - h * .04 + k * h * .036 * (1 + k * .2), a = h * (.035 + .012 * k), f = (.004 + .0011 * k) / u, p = k * 1.9;
-    // the far light, behind the nearer ridges: a cool silver reach, a gold body, a white core (heaven.js's own three)
-    if (k === 1) for (const [rad, col, al] of [[h * .9, '206,212,232', .2], [h * .34, '255,228,172', .42], [h * .1, '255,250,236', .9], [h * .028, '255,255,250', 1]]) { const gl = x.createRadialGradient(lx, ly, 0, lx, ly, rad); gl.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gl.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = gl; x.fillRect(X0, Y0, w, h); }
-    const yAt = px => y0 - a * (.55 * Math.sin((px - X0) * f + p) + .3 * Math.sin((px - X0) * f * 2.3 + p * 2) + .15 * Math.sin((px - X0) * f * 5.1 + p));
-    x.fillStyle = cols[k]; x.beginPath(); x.moveTo(X0, Y0 + h); for (let i = 0; i <= N; i++) { const px = X0 + i * w / N; x.lineTo(px, yAt(px)); } x.lineTo(X0 + w, Y0 + h); x.closePath(); x.fill();
-    // mist lying in the valley behind the next ridge: soft at both its edges
-    if (k < 5) { const m0 = y0 + a * .1, mh = h * .075, m = x.createLinearGradient(0, m0, 0, m0 + mh), ma = .34 - .05 * k; m.addColorStop(0, 'rgba(196,198,210,0)'); m.addColorStop(.35, 'rgba(196,198,210,' + (ma * .6).toFixed(3) + ')'); m.addColorStop(.6, 'rgba(196,198,210,' + ma.toFixed(3) + ')'); m.addColorStop(1, 'rgba(196,198,210,0)'); x.fillStyle = m; x.fillRect(X0, m0, w, mh); }
-    // the pilgrim: in the tone of the next ridge nearer to us (a colour of the land, one clear step darker than the
-    // ridge he walks on, so he reads against the mist), his feet sunk a little into his ridge (never floating)
-    if (k === (o.pk || 4)) { const fx = X0 + w * (o.px || .3), s = (o.ph || h * .062) / 100, fy = yAt(fx) + 7 * s; pyOut = fy; x.save(); x.translate(fx, fy); x.fillStyle = cols[Math.min(5, k + 1)]; x.beginPath();
+  const hor = Y0 + h * (o.hor || .74), lx = X0 + w * (o.lx || .67), ly = hor - h * .028, u0 = h / 390;
+  let g = x.createLinearGradient(0, Y0, 0, hor); g.addColorStop(0, '#0a1120'); g.addColorStop(.5, '#1b2a43'); g.addColorStop(.86, '#33405a'); g.addColorStop(1, '#7e7f8c'); x.fillStyle = g; x.fillRect(X0, Y0, w, h);
+  const ns = Math.round(110 * Math.max(1, w / h));
+  for (let i = 0; i < ns; i++) { const f = R(), sy = f * (hor - Y0) * .9, sa = (.15 + .65 * R()) * (1 - .75 * f), sx = X0 + R() * w, rr = (.4 + R() * .9) * u0;
+    if (Math.hypot(sx - lx, Y0 + sy - ly) < h * .12) continue;
+    x.fillStyle = 'rgba(235,238,250,' + sa.toFixed(3) + ')'; x.beginPath(); x.arc(sx, Y0 + sy, rr, 0, 7); x.fill(); }
+  // the far light, small, low, behind every ridge: a cool silver reach, a gold body, a white core and a crisp disc
+  for (const [rad, col, al] of [[h * .55, '206,212,232', .16], [h * .17, '255,226,170', .42], [h * .045, '255,248,232', .95], [h * .008, '255,255,252', 1]]) { const gl = x.createRadialGradient(lx, ly, 0, lx, ly, rad); gl.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gl.addColorStop(rad < h * .02 ? .55 : 0, 'rgba(' + col + ',' + (rad < h * .02 ? al : al * .55) + ')'); gl.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = gl; x.fillRect(X0, Y0, w, h); }
+  const G = (u, c, s) => Math.exp(-(((u - c) / s) ** 2)), sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // each ridge: its base line (fraction of h below the horizon), its rise above it, and a fine roughness
+  const RIDGES = [
+    { b: -.012, c: '#8c90a2', r: .0009, f: u => .045 * G(u, .1, .09) + .075 * G(u, .27, .08) + .04 * G(u, .43, .07) + .02 * G(u, .55, .06) + .03 * G(u, .84, .06) + .06 * G(u, 1.0, .09) },
+    { b: .03, c: '#5c6378', r: .0006, f: u => .04 * G(u, .02, .22) + .022 * G(u, .4, .16) + .006 * G(u, .66, .08) + .05 * G(u, .98, .17) },
+    { b: .085, c: '#323849', r: .0011, f: u => .1 * (1 - sm(.0, .55, u)) + .015 * G(u, .58, .06) + .025 * G(u, .9, .14) },
+    { b: .175, c: '#171a24', r: .0014, f: u => .045 * G(u, .2, .2) + .012 * G(u, .5, .1) + .03 * G(u, .85, .22) }];
+  const N = Math.ceil(w / 3);
+  RIDGES.forEach((rd, k) => {
+    const yAt = px => { const u = (px - X0) / w; return hor + h * (rd.b - rd.f(u) - rd.r * (Math.sin(u * 37 + k * 3) + .5 * Math.sin(u * 83 + k) + .25 * Math.sin(u * 191 + 2 * k))); };
+    x.fillStyle = rd.c; x.beginPath(); x.moveTo(X0, Y0 + h); for (let i = 0; i <= N; i++) { const px = X0 + i * w / N; x.lineTo(px, yAt(px)); } x.lineTo(X0 + w, Y0 + h); x.closePath(); x.fill();
+    // mist only in the valley behind the next ridge, soft above and below
+    if (k < 3) { const nb = hor + h * RIDGES[k + 1].b, m0 = nb - h * .075, mh = h * .085, ma = .3 - .07 * k, m = x.createLinearGradient(0, m0, 0, m0 + mh);
+      m.addColorStop(0, 'rgba(190,194,208,0)'); m.addColorStop(.55, 'rgba(190,194,208,' + (ma * .7).toFixed(3) + ')'); m.addColorStop(.85, 'rgba(190,194,208,' + ma.toFixed(3) + ')'); m.addColorStop(1, 'rgba(190,194,208,0)'); x.fillStyle = m; x.fillRect(X0, m0, w, mh); }
+    // the pilgrim, one clear step darker than the ridge he walks, his feet sunk a little into it (never floating)
+    if (k === (o.pk ?? 3)) { const fx = X0 + w * (o.px || .3), s = (o.ph || h * .062) / 100, fy = yAt(fx) + 7 * s; pyOut = fy; x.save(); x.translate(fx, fy); x.fillStyle = '#0a0c13'; x.beginPath();
       for (let j = 0; j < PILGRIM_P.length; j += 2) j ? x.lineTo(PILGRIM_P[j] * s, PILGRIM_P[j + 1] * s) : x.moveTo(PILGRIM_P[j] * s, PILGRIM_P[j + 1] * s);
       x.closePath(); x.fill(); x.restore(); }
-  }
-  g = x.createRadialGradient(lx, ly, h * .2, lx, ly, Math.hypot(w, h) * .75); g.addColorStop(0, 'rgba(6,8,14,0)'); g.addColorStop(1, 'rgba(6,8,14,.6)'); x.fillStyle = g; x.fillRect(X0, Y0, w, h);
+  });
+  g = x.createRadialGradient(lx, ly, h * .12, lx, ly, Math.hypot(w, h) * .7); g.addColorStop(0, 'rgba(5,7,12,0)'); g.addColorStop(1, 'rgba(5,7,12,.62)'); x.fillStyle = g; x.fillRect(X0, Y0, w, h);
   return { lx, ly, hor, py: pyOut };
 }
 // the title page's paper (build 187): laid paper as in a book of the 1670s: warm cream, cloudy pulp, faint chain lines,
