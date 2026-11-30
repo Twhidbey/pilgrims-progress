@@ -3,6 +3,8 @@
 The game is `index.html` (Level 1 in the page, Level 2 in `slough.js`; no build step; until build 118 it was called `story-lab.html`: read that name below as `index.html`). `style-lab.html` is the art-style test page. `CLAUDE.md` maps the code and records the owner's decisions. Work on **`main`** and push after every change: pushing IS publishing (GitHub Pages, https://twhidbey.github.io/pilgrims-progress/). Bump the build stamp in both pages on every push and tell the owner when it is live (a phone may need `?v=N` on the link). Keep this file and `CLAUDE.md` updated. Public repo: no personal details.
 
 
+**Build 675 (Level 2 chat): the opening back to build 672's picture**, keeping only 673's darker near ridge, so the pilgrim's legs blend into it (owner preferred the old one). Nothing spent.
+
 **Build 674 (Level 2 chat): eleven pictures re-saved smaller with no visible change** (about 500 KB less to download, mostly Level 5's hill; see CLAUDE.md under Lessons). Nothing spent.
 
 **Build 673 (Level 2 chat): THE OPENING REPAINTED** after my artist's critique (owner chose A to C): night held down to the horizon so sideways still shows stars, four ridges each with its own silhouette (pale far, near-black near), a small crisp far light in a dip of the far range (`nightLand()`; see CLAUDE.md). Offered and not done: moving the title off the light. Picture compression (a lossless-looking re-save) is being measured. Nothing spent.
