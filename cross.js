@@ -274,7 +274,7 @@ const CR = (() => {
     // end faded into the drawn ramp; cropped to the rock at 1.5 px a world unit (at SK_H 1080): world x 2834 to 5654, height 1089 down to 2 below the ground
     // ?look=f: the hill painted as Friedrich's crag (build 606), laid on the same outline as the old painting
     if (HP_ON) HPWAIT = !HPAINT;
-    if (HP_ON) loadImg(LOOKF ? (H618 ? (/[?&]paint=618\b/.test(location.search) ? 'hill-crag.webp?v=618' : 'hill-crag-r.webp?v=638') : 'hill-crag-f.webp?v=623') : 'hill-cross.webp?v=601').then(im => { HPAINT = im; HPWAIT = false; freeRock(); }).catch(() => { HPWAIT = false; });
+    if (HP_ON) loadImg(LOOKF ? (H618 ? (/[?&]paint=618\b/.test(location.search) ? 'hill-crag.webp?v=618' : 'hill-crag-r.webp?v=674') : 'hill-crag-f.webp?v=674') : 'hill-cross.webp?v=601').then(im => { HPAINT = im; HPWAIT = false; freeRock(); }).catch(() => { HPWAIT = false; });
     // the burning hill's own painted rock (Level 3), made a grey tile as hill.js makes it, laid over the hill in 'overlay'
     loadImg('hill-rock.webp').then(rock => { const sx = 720, sy = 540, w = 780, h = 600, t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d'); q.drawImage(rock, sx, sy, w, h, 0, 0, w, h);
       const d = q.getImageData(0, 0, w, h), D = d.data; let m = 0; for (let i = 0; i < D.length; i += 4) m += D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11; m /= D.length / 4;
