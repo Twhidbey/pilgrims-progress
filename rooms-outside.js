@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { EX, HOUSE, I, fig, sheetFrames, PAINTED, PH, ROOMS, S, SEEN_R, VIS, WALK_FPT, darkWith, finish, glow, goTo, hold, housePlan, bakeShell, knockS, loads, mkBake, near, noise, passKind, pic, pics, ring, rngR, tone, u, v, visitor, walkFig, walkSpeed } = H;
+  const { lazy, EX, HOUSE, I, fig, sheetFrames, PAINTED, PH, ROOMS, S, SEEN_R, VIS, WALK_FPT, darkWith, finish, glow, goTo, hold, housePlan, bakeShell, knockS, loads, mkBake, near, noise, passKind, pic, pics, ring, rngR, tone, u, v, visitor, walkFig, walkSpeed } = H;
   // THE DOOR AND LEAVING, drawn (build 432; after Rembrandt's Rest on the Flight into Egypt): night; two layered masses of dark trees on the left
   // over still water with one tiny far fire mirrored in it; the stone house in the right half, one lit window above, the arched door (DOOR);
   // leaving, the same picture at the end of night: the low coursed wall called Salvation begins on the right and the first cold grey lies
@@ -177,7 +177,7 @@
   }
   // Level 1's plain field trees for the night outside (loaded once; the scene is baked when they are in, or without them if they fail)
   const TREE_IMS = {}, treesIn = Promise.all(['a', 'b', 'e'].map(k => new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = 'assets/tree-' + k + '.webp'; TREE_IMS[k] = im; })));
-  if (!PAINTED) { loads['door-drawn'] = treesIn.then(() => (pics['door-drawn'] = bakeDoorScene(false))); loads['leave-drawn'] = treesIn.then(() => (pics['leave-drawn'] = bakeDoorScene(true))); }
+  if (!PAINTED) { lazy('door-drawn', () => treesIn.then(() => bakeDoorScene(false))); lazy('leave-drawn', () => treesIn.then(() => bakeDoorScene(true))); }
   return {
     door: {
       pic: PAINTED ? 'room-door' : 'door-drawn', shell: PAINTED ? 0 : 1, FY: 1200, cam0: 210, tone: [80, 74, 90], k: KO,

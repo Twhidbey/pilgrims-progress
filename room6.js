@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { HOUSE, I, MAN, PAINTED, S, bakeShell, creak, darkWith, fig, glow, goTo, loads, near, pic, pics, ring, rnd, tone, u, v, visitor } = H;
+  const { lazy, HOUSE, I, MAN, PAINTED, S, bakeShell, creak, darkWith, fig, glow, goTo, loads, near, pic, pics, ring, rnd, tone, u, v, visitor } = H;
   // ROOM 6, THE CELLAR (build 427; the book {84}: "a very dark room"): rubble stone, a low flat ceiling, the spiral stair they came down at the far left
   // (the room's quoted detail, after Rembrandt's Philosopher in Meditation), ONE thin shaft of grey light from a grating high on the left landing
   // on the floor a little short of the cage, so the man sits just outside the light. The cage and the man are drawn live (the cage shakes).
@@ -28,7 +28,7 @@
         c.fillStyle = '#0a0806'; c.fillRect(nx - 14, -200, 28, FY + 200);
       } });
   }
-  if (!PAINTED) { const n = 'room6-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR6())); }
+  if (!PAINTED) { const n = 'room6-drawn'; lazy(n, () => bakeR6()); }
   return {
     // 6 THE CELLAR, drawn on the house's shell (build 427): very dark; a thin shaft from the grating; the man in the iron cage, the bars drawn over him
     r6: PAINTED ? null : {

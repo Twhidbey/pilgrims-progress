@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { DRAWN, EX, HOUSE, I, K, PAINTED, PH, S, bakeShell, cough, fig, goTo, loads, near, noise, pic, pics, ring, rnd, rngR, sheetFrames, u, v, visitor } = H;
+  const { lazy, DRAWN, EX, HOUSE, I, K, PAINTED, PH, S, bakeShell, cough, fig, goTo, loads, near, noise, pic, pics, ring, rnd, rngR, sheetFrames, u, v, visitor } = H;
   // ROOM 2 DRAWN IN CODE (after build 378; owner: "can you draw the parlour"): Vermeer's one light, a tall window on the left,
   // the pale wall lit nearest it and dimming to the right, the floorboards a nearer, darker layer with the window's light lying flat on them,
   // a low band of pale tiles at the wall's foot (the Milkmaid's Delft tiles, the room's one quoted detail besides the stream from the jug)
@@ -201,7 +201,7 @@
         let g = c.createRadialGradient(700, 720, 300, 700, 720, 3000); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(40,26,8,.04)'); g.addColorStop(1, 'rgba(14,9,3,.2)'); c.fillStyle = g; c.fillRect(EX.x0, EX.y0, EX.x1 - EX.x0, EX.y1 - EX.y0);
       } });
   }
-  if (!PAINTED) { const n = 'room2-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = DRAWN ? bakeR2() : bakeR2s())); pic('room2-girl'); pic('room2-girl-pour'); pic('room2-sweeper'); }
+  if (!PAINTED) { const n = 'room2-drawn'; lazy(n, () => DRAWN ? bakeR2() : bakeR2s()); pic('room2-girl'); pic('room2-girl-pour'); pic('room2-sweeper'); }
   return {
     // 2 THE DUSTY PARLOUR (after Vermeer's Milkmaid): the broom raises the dust; the water lays it
     r2: {

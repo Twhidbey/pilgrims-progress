@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { BR, BRAVE, EX, K, PAINTED, S, VO, WALK_FPT, clash, darkOn, fig, glow, goTo, loads, mkBake, near, noise, pic, pics, ring, rnd, rngR, scratch, sheetFrames, tone, u, v, visitor } = H;
+  const { lazy, BR, BRAVE, EX, K, PAINTED, S, VO, WALK_FPT, clash, darkOn, fig, glow, goTo, loads, mkBake, near, noise, pic, pics, ring, rnd, rngR, scratch, sheetFrames, tone, u, v, visitor } = H;
   // ROOM 5, THE GARDEN AND THE PALACE (build 432; the book {82}: "a pleasant place ... a stately palace, beautiful to behold"; after the Night Watch):
   // the garden behind the house at night, deep blue; the house's back wall and lit back door on the left; the palace pale in the right half, its
   // door the brightest low thing, the people in gold on its top the brightest high things; the crowd one huddled dark mass; the writer at his
@@ -46,7 +46,7 @@
     c.beginPath(); c.ellipse(u(x + lean * 1.1), v(y - h * .9), hd * .85 * S, hd * S, 0, 0, 6.2832); c.fill();
     if (armed) { c.beginPath(); c.ellipse(u(x + lean * 1.1), v(y - h * .925), hd * 1.25 * S, hd * .75 * S, 0, Math.PI, 0); c.fill(); c.fillRect(u(x + lean * 1.1 - hd * 1.6), v(y - h * .925), hd * 3.2 * S, Math.max(1, hd * .18 * S)); }
   }
-  if (!PAINTED) { const n = 'room5-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR5())); }
+  if (!PAINTED) { const n = 'room5-drawn'; lazy(n, () => bakeR5()); }
   return {
     // 5 THE PALACE AND THE BRAVE MAN (after Rembrandt's Night Watch)
     r5: {

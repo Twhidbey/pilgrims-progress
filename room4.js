@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { D4, EX, HOUSE, I, PH, S, bakeShell, fig, glow, goTo, hold, loads, noise, pic, pics, ring, rnd, u, v, visitor, VIS, WALK_FPT, walkFig, walkSpeed, sheetFrames } = H;
+  const { lazy, D4, EX, HOUSE, I, PH, S, bakeShell, fig, glow, goTo, hold, loads, noise, pic, pics, ring, rnd, u, v, visitor, VIS, WALK_FPT, walkFig, walkSpeed, sheetFrames } = H;
   const R4D = { caster: { ax: 35, g: 302, s: 2.1, ct: 1.3, mul: .42, sat: .5 }, pourer: { ax: 62, g: 299, s: 2.1, ct: 1.3, mul: .42, sat: .5 }, FIRE: 1960, PART0: 1740, PART1: 1915, FP0: 1790, FP1: 2160, FPH: 520 };
   function bakeR4() {
     // on the house's shell (build 425): the fire low on the floor at FIRE is the one light; the chimney breast between PART0 and PART1 is
@@ -83,7 +83,7 @@
   const WATV = { n: 'room4-castw', f0: 42, fr: 46, cols: 8, W: 450, H: 223, z: 2, lip: 300, land: 720 };
   const LIPF = { 44: [382, 118], 45: [396, 90], 46: [409, 62], 47: [396, 75], 48: [383, 87], 49: [383, 88], 50: [384, 88], 51: [386, 80], 52: [388, 73], 53: [385, 76], 54: [382, 80] };
   const SPF = [[12, 153], [10, 152], [8, 148], [6, 145], [5, 142], [4, 143], [3, 141], [3, 136], [4, 135], [6, 138], [8, 143], [11, 150], [12, 152]];
-  if (D4) { const n = 'room4-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR4())); pic('room4-caster2'); pic('room4-pourer'); sheetFrames(CASTV); pic(POURV.n); pic(WATV.n); }
+  if (D4) { const n = 'room4-drawn'; lazy(n, () => bakeR4()); pic('room4-caster2'); pic('room4-pourer'); sheetFrames(CASTV); pic(POURV.n); pic(WATV.n); }
   // the walk round the wall (build 508): the two set off from where they stand, go BEHIND the man with the bucket and the fire (a
   // little further back: smaller, darker, standing a little higher), behind the chimney breast into the dark, the Interpreter's
   // cupped candle the only light there; they stop and turn to the one pouring oil, and the dark lifts

@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { DRM, HOUSE, PAINTED, S, bakeShell, darkWith, fig, glow, goTo, loads, near, pic, pics, ring, rnd, thunder, trumpet, u, v, visitor } = H;
+  const { lazy, DRM, HOUSE, PAINTED, S, bakeShell, darkWith, fig, glow, goTo, loads, near, pic, pics, ring, rnd, thunder, trumpet, u, v, visitor } = H;
   const R7 = { BED: [200, 331, 1450, 1281], MAN: [960, 840], WALL: [1600, 2500], GOLD: [2050, 420] };
   // ROOM 7, THE BEDCHAMBER UPSTAIRS (build 427; the book {89}: "a chamber, where there was one rising out of bed"): wine-brown plaster, the
   // bed on the left (a dark crop of the old painting stands in for the man and his bed), the bare wall in the middle the dream's stage, lit
@@ -27,7 +27,7 @@
     return bakeShell({ seed: 77, doors: 'R', roof: 'rafters', ceil: 120, wallC: '#24140f', floorC: '#1d120b',
       lights: [{ x: 2050, y: 820, r: 1100, lit: [70, 44, 34], half: [40, 24, 18], a: .7 }, { x: 760, y: 900, r: 800, lit: [64, 40, 30], half: [36, 22, 16], a: .6 }] });
   }
-  if (!PAINTED) { const n = 'room7-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR7())); }
+  if (!PAINTED) { const n = 'room7-drawn'; lazy(n, () => bakeR7()); }
   return {
     // 7 THE BEDCHAMBER, drawn on the house's shell (build 427): the dream told in light on the bare wall
     r7: PAINTED ? null : {

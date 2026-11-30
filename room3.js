@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { HOUSE, I, PAINTED, S, bakeShell, glow, goTo, loads, near, pic, pics, ring, rnd, u, v, visitor } = H;
+  const { lazy, HOUSE, I, PAINTED, S, bakeShell, glow, goTo, loads, near, pic, pics, ring, rnd, u, v, visitor } = H;
   // ROOM 3, A LITTLE ROOM (build 432; after Chardin's Soap Bubbles): calm umber plaster, a small deep-set window high on the left showing only
   // the night, a horn lantern on a bracket the one light; the two boys (cut from the old painting) in their chairs, Passion by the lantern.
   const R3 = { X: 640, LANT: [1180, 520], WIN: [560, 300, 720, 520] };
@@ -60,7 +60,7 @@
     c.fillStyle = 'rgba(255,250,238,.7)'; c.beginPath(); c.ellipse(x - r * .38, y - r * .42, r * .2, r * .12, -.7, 0, 6.2832); c.fill();
     c.fillStyle = 'rgba(255,248,230,.22)'; c.beginPath(); c.ellipse(x + r * .35, y + r * .4, r * .16, r * .08, -.7, 0, 6.2832); c.fill();
   }
-  if (!PAINTED) { const n = 'room3-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR3())); }
+  if (!PAINTED) { const n = 'room3-drawn'; lazy(n, () => bakeR3()); }
   return {
     // 3 A LITTLE ROOM, drawn on the house's shell (build 432): the boys cut from the old painting stand in their chairs on the drawn floor
     r3: PAINTED ? null : {

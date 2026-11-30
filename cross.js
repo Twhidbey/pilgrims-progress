@@ -250,7 +250,7 @@ const CR = (() => {
   // pace (16 a second); the walk one whole stride that loops, its planted foot sliding 3.48 picture px a frame
   const LEAPC = [], LEAP_META = { ax: 77, ground: 339, frames: 49 }, CWALK = [], CWALK_META = { ax: 78, ground: 297, frames: 29, vpx: 3.48 };
   let BURT = null;
-  let BURDEN = null, RTEX = null, RPAT = null, HPAINT = null, loaded = false;
+  let BURDEN = null, RTEX = null, RPAT = null, HPAINT = null, HPWAIT = false, loaded = false;
   const HP_ON = new URLSearchParams(location.search).get('hp') !== '0';
   const MLIFT = [], MIM = {};
   function preload() {
@@ -273,7 +273,8 @@ const CR = (() => {
     // the hill painted by the image model (round 2 of the owner's hill): rounded weathered rock, toned dark grey, its left
     // end faded into the drawn ramp; cropped to the rock at 1.5 px a world unit (at SK_H 1080): world x 2834 to 5654, height 1089 down to 2 below the ground
     // ?look=f: the hill painted as Friedrich's crag (build 606), laid on the same outline as the old painting
-    if (HP_ON) loadImg(LOOKF ? (H618 ? (/[?&]paint=618\b/.test(location.search) ? 'hill-crag.webp?v=618' : 'hill-crag-r.webp?v=638') : 'hill-crag-f.webp?v=623') : 'hill-cross.webp?v=601').then(im => { HPAINT = im; }).catch(() => {});
+    if (HP_ON) HPWAIT = !HPAINT;
+    if (HP_ON) loadImg(LOOKF ? (H618 ? (/[?&]paint=618\b/.test(location.search) ? 'hill-crag.webp?v=618' : 'hill-crag-r.webp?v=638') : 'hill-crag-f.webp?v=623') : 'hill-cross.webp?v=601').then(im => { HPAINT = im; HPWAIT = false; freeRock(); }).catch(() => { HPWAIT = false; });
     // the burning hill's own painted rock (Level 3), made a grey tile as hill.js makes it, laid over the hill in 'overlay'
     loadImg('hill-rock.webp').then(rock => { const sx = 720, sy = 540, w = 780, h = 600, t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d'); q.drawImage(rock, sx, sy, w, h, 0, 0, w, h);
       const d = q.getImageData(0, 0, w, h), D = d.data; let m = 0; for (let i = 0; i < D.length; i += 4) m += D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11; m /= D.length / 4;
@@ -918,6 +919,7 @@ const CR = (() => {
     }
     q.restore(); l.restore();
   }
+  function freeRock() { if (ROCK) { ROCK.c.width = ROCK.c.height = 0; if (ROCK.l) ROCK.l.width = ROCK.l.height = 0; ROCK = null; } }
   function rockTex() {
     if (ROCK) return ROCK;
     const X0 = START - 700, X1 = FALL1 + 900, Y0 = -H_TOP - 40, Y1 = 700, k = .8;
@@ -1148,7 +1150,9 @@ const CR = (() => {
     g.addColorStop(0, css(lite, .1)); g.addColorStop(.3, css(lite, .03)); g.addColorStop(.6, css(dark, .05)); g.addColorStop(1, css(dark, .5));
     c.fillStyle = g; c.fillRect(x0, -H_TOP - 700, x1 - x0, H_TOP + 2740);
     // the beds of rock only when the painting is not there (their lines showed through it)
-    const R = rockTex(); if (!HPAINT) c.drawImage(R.c, R.x, R.y, R.w, R.h);
+    // (build 671) the beds' two great canvases (about 86 MB) are made only when no painting is coming: a phone that ran
+    // out of picture memory showed only the page's address ("a problem repeatedly occurred")
+    const R = HPAINT || HPWAIT ? null : rockTex(); if (R) c.drawImage(R.c, R.x, R.y, R.w, R.h);
     if (HPAINT) {
       const s = SK_H / 1080; c.save(); c.translate(SK_X, 0); c.scale(s, s); c.drawImage(HPAINT, HP_X - 4380, HP_TOP, HP_W, HP_H); c.restore();
       // the painting takes the hill's own colour through the dawn (its lightness kept); the crag of ?look=f keeps its own
@@ -1210,7 +1214,7 @@ const CR = (() => {
         }
       }
     }
-    if (R.l && !HPAINT) { c.globalCompositeOperation = 'screen'; c.globalAlpha = .55 + .2 * dawn + .25 * gold; c.drawImage(R.l, R.x, R.y, R.w, R.h); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    if (R && R.l) { c.globalCompositeOperation = 'screen'; c.globalAlpha = .55 + .2 * dawn + .25 * gold; c.drawImage(R.l, R.x, R.y, R.w, R.h); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     // the painted rock's grain over it all, as on Level 3's crags
     // the painted cliff texture from Level 3 is no longer laid on (owner, build 470: "there's lines on the hill now":
     // its upright cracks showed as stripes down the smooth hill)

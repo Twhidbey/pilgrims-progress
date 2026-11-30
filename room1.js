@@ -6,7 +6,7 @@
 // change while playing (R the room, t, ph, fade, toned, sayK ...) are read and set through H (H.R, H.t).
 // ============================================================
 (window.RMR = window.RMR || []).push(H => {
-  const { EX, HOUSE, I, PAINTED, S, bakeShell, darkWith, fig, glow, goTo, loads, near, noise, pic, pics, ring, tone, u, v, visitor } = H;
+  const { lazy, EX, HOUSE, I, PAINTED, S, bakeShell, darkWith, fig, glow, goTo, loads, near, noise, pic, pics, ring, tone, u, v, visitor } = H;
   // ROOM 1, A PRIVATE ROOM ({72}): dark but for his man's taper; he lights the candle on its stand; he opens a door in the wall,
   // and there hangs the picture of the grave person, a crown of gold over his head. After Rembrandt: one candle in a great dark.
   const R1 = { CAN: [1290, 818], SERV: 1090, NICHE: [1576, 300, 2164, 1040], PIC: [1636, 360, 2104, 980], CROWN: [1899, 415] };
@@ -27,7 +27,7 @@
         c.fillStyle = 'rgba(200,140,80,.3)'; c.fillRect(cx - 27, cy + 9, 54, 2);
       } });
   }
-  if (!PAINTED) { const n = 'room1-drawn'; loads[n] = new Promise(r => setTimeout(r, 0)).then(() => (pics[n] = bakeR1())); }
+  if (!PAINTED) { const n = 'room1-drawn'; lazy(n, () => bakeR1()); }
   return {
     // 1 A PRIVATE ROOM, drawn in code (build 424). The book ({72}): "he commanded his man to light the candle ... and bid his man open a door;
     // the which when he had done, Christian saw the picture of a very grave person hang up against the wall". Three touches, each a story move:

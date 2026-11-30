@@ -24,7 +24,13 @@ const RM = (() => {
   const I = 'The Interpreter', MAN = 'The man in the cage', DRM = 'The trembling man', BR = 'The brave man', VO = 'Voices from the palace';
   const S = .38, K = .8, PH = 1344, FLOOR = 440;
   const pics = {}, loads = {};
-  const pic = n => loads[n] || (loads[n] = loadImg(n + '.webp').then(im => { pics[n] = im; return im; }));
+  // (build 671) a drawn room is painted only when it is first wanted (LAZY: its baker), not when the page loads: the
+  // house's nine paintings took about 72 MB of picture memory, and on a phone that ran out the page fell over (only its
+  // address was left on the screen). Leaving the house lets them go again (free()).
+  const LAZY = {};
+  const pic = n => loads[n] || (LAZY[n] ? (loads[n] = Promise.resolve().then(LAZY[n]).then(im => (pics[n] = im))) : (loads[n] = loadImg(n + '.webp').then(im => { pics[n] = im; return im; })));
+  const lazy = (n, fn) => { LAZY[n] = fn; };
+  function free() { for (const n of Object.keys(pics)) { const c = pics[n]; if (c && c.ex) { c.width = c.height = 0; delete pics[n]; delete loads[n]; } } }
   const darkOn = () => { try { return localStorage.getItem('pp-dark') === '1'; } catch (e) { return false; } };
 
   // the two visitors (sprites face LEFT as made; face 1 = turned to face right)
@@ -512,9 +518,9 @@ const RM = (() => {
   const lines = []; // for the voice tool: every room's lines are written out in full above
   // THE ROOMS FROM THEIR OWN FILES (after build 501): each room file (room1.js ... room7.js, rooms-outside.js), loaded before this
   // one, pushed a function onto window.RMR; each is handed this kit and returns its stages, which are laid into ROOMS.
-  const KIT = { get AMB() { return AMB; }, set AMB(x) { AMB = x; }, BR, BRAVE, D4, DRAWN, DRM, EX, HOUSE, I, K, MAN, PAINTED, PH, get R() { return R; }, set R(x) { R = x; }, ROOMS, S, SEEN_R, VIS, VO, WALK_FPT, bakeShell, get cam() { return cam; }, set cam(x) { cam = x; }, clash, cough, creak, darkOn, darkWith, fig, finish, glow, goTo, hold, housePlan, knockS, loads, mkBake, near, noise, passKind, get ph() { return ph; }, set ph(x) { ph = x; }, pic, pics, ring, rnd, rngR, scratch, sheetFrames, get t() { return t; }, set t(x) { t = x; }, thunder, tone, trumpet, u, v, visitor, walkFig, walkSpeed };
+  const KIT = { lazy, get AMB() { return AMB; }, set AMB(x) { AMB = x; }, BR, BRAVE, D4, DRAWN, DRM, EX, HOUSE, I, K, MAN, PAINTED, PH, get R() { return R; }, set R(x) { R = x; }, ROOMS, S, SEEN_R, VIS, VO, WALK_FPT, bakeShell, get cam() { return cam; }, set cam(x) { cam = x; }, clash, cough, creak, darkOn, darkWith, fig, finish, glow, goTo, hold, housePlan, knockS, loads, mkBake, near, noise, passKind, get ph() { return ph; }, set ph(x) { ph = x; }, pic, pics, ring, rnd, rngR, scratch, sheetFrames, get t() { return t; }, set t(x) { t = x; }, thunder, tone, trumpet, u, v, visitor, walkFig, walkSpeed };
   (window.RMR || []).forEach(f => Object.assign(ROOMS, f(KIT)));
   if (PAINTED) ROOMS.r1 = ROOMS.r1p; delete ROOMS.r1p; if (PAINTED) ROOMS.r6 = ROOMS.r6p; delete ROOMS.r6p; if (PAINTED) ROOMS.r7 = ROOMS.r7p; delete ROOMS.r7p; if (PAINTED) ROOMS.r3 = ROOMS.r3p; delete ROOMS.r3p;
-  return { on: false, start, update, draw, touch, key, preload, HOLDS, seen: SEEN_R, stop: () => ambStop(), darkOn, setDark: on => { try { localStorage.setItem('pp-dark', on ? '1' : '0'); } catch (e) {} }, lines,
+  return { on: false, start, update, draw, touch, key, preload, HOLDS, seen: SEEN_R, stop: () => { ambStop(); free(); }, darkOn, setDark: on => { try { localStorage.setItem('pp-dark', on ? '1' : '0'); } catch (e) {} }, lines,
     peek: () => ({ room: R && R.id, ph, t, cam: Math.round(cam.x), fade: +fade.toFixed(2), r3: R && R.id === 'r3' ? { coins: R.coins.length, rags: +R.rags.toFixed(2) } : null, pass: R && R.id === 'pass' ? R.kind + '>' + R.to : null, pp: R && R.id === 'pass' ? +R.p.toFixed(2) : null, wx: R && (R.id === 'door' || R.id === 'leave') ? Math.round(R.id === 'door' ? R.cx : R.x) : null, bv: R && R.bv ? { x: Math.round(R.bv.x), f: +(R.bv.f || 0).toFixed(1), arm: R.bv.arm, clip: R.bv.clip || 0 } : null }) };
 })();
