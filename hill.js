@@ -572,10 +572,11 @@ const HL = (() => {
         const h2 = mk(Math.ceil(W / 2), Math.ceil(H / 2)); h2.getContext('2d').drawImage(r, 0, 0, h2.width, h2.height); const r2 = mk(W, H), q2 = r2.getContext('2d'); q2.drawImage(h2, 0, 0, W, H); q2.globalAlpha = .6; q2.drawImage(r, 0, 0); q2.globalAlpha = 1; q2.globalCompositeOperation = 'destination-in'; q2.drawImage(c, 0, 0); return r2; };      // (build 275: kept inside the tree's own outline, so no pale halo round it)
       // its alpha at a quarter size, so a figure standing in front of it can tell the tree is behind him (no sun behind him there)
       const aw = Math.ceil(W / 4), ah = Math.ceil(H / 4), ac = mk(aw, ah), ak = ac.getContext('2d'); ak.drawImage(c, 0, 0, aw, ah); const ad = ak.getImageData(0, 0, aw, ah).data, am = new Uint8Array(aw * ah); for (let i = 0; i < am.length; i++) am[i] = ad[i * 4 + 3];
-      OAKP = { c, d, tw, rimR: rim(1), rimL: rim(-1), am, aw, ah }; }).catch(() => {});
+      // (build 672) the trunk's bright edges (rimR/rimL) are not baked: they have not been drawn since build 283 (about 20 MB)
+      OAKP = { c, d, tw, rimR: null, rimL: null, am, aw, ah }; }).catch(() => {});
     return oakLoading;
   }
-  setTimeout(loadOak, 3500);
+  // (build 672) the oak is no longer painted a few seconds after the page opens: only when Level 3 is begun (preload)
   // the oak in leaf, baked once: back leaves, the limbs, then the leaves toward us, lighter where the low sun reaches them
   let OAKL = null;
   function bakeOak() {
@@ -620,6 +621,7 @@ const HL = (() => {
   // pictures the code-drawn hill used (HILL, HW x HH, its foot's left end at HOX, HOY); the fire is laid on with
   // 'lighter', breathing, as strong as the hill burns (`LAVA`, `LAVAB` its soft bloom). The code-drawn seams and the
   // burning edge are no longer drawn once it has loaded. Until then the code-drawn hill stands in.
+  let ROCKIM = null, FIREIM = null, HFREED = false;
   let MTROCK = null, LAVA = null, LAVAB = null, HILLV = null, ROCKTEX = null, ROCKPAT = null, ROCKA = null;
   // how far inside the rock a point is (hill units from its foot's left end, y up negative): 0 outside or within m of the edge, 1 well inside
   const inRock = (x, y, m) => { if (!ROCKA) return 1; let lo = 255; for (const [dx, dy] of [[0, 0], [-m, 0], [m, 0], [0, -m], [-m * .7, -m * .7], [m * .7, -m * .7]]) { const u = Math.round((x + dx + HOX) / 5), v = Math.round((y + dy + HOY) / 5); lo = Math.min(lo, u < 0 || v < 0 || u >= HW / 5 || v >= HH / 5 ? 0 : ROCKA[v * HW / 5 + u]); } return smooth(120, 250, lo); };
@@ -627,7 +629,7 @@ const HL = (() => {
     // (build 183, owner: "Gotta increase resolution, no?": the painting was made again at the image model's highest
     // size, 6336 px wide, and kept at 3000 x 1280, twice the hill's own units, so the close-up and the summit stay
     // sharp on a phone; the baked hills take the picture's own size, R times the units)
-    const R = rock.width / HW; MTROCK = rock;
+    const R = rock.width / HW; MTROCK = rock; ROCKIM = rock; FIREIM = fire; HFREED = false;
     HILL = [[[74, 62, 66], .74], [[22, 20, 26], .58]].map(([col, a]) => { const c = mk(HW * R, HH * R), k = c.getContext('2d'); k.drawImage(rock, 0, 0, HW * R, HH * R);
       k.globalCompositeOperation = 'source-atop'; k.globalAlpha = a; k.fillStyle = css(col); k.fillRect(0, 0, HW * R, HH * R); return c; });
     // the hill far off (build 185): the dark rock seen through the evening's air, its colours taken toward the sky behind
@@ -649,7 +651,17 @@ const HL = (() => {
     { const w = HW / 5, h = HH / 5, t = mk(w, h), q = t.getContext('2d'); q.drawImage(rock, 0, 0, w, h); const D = q.getImageData(0, 0, w, h).data; ROCKA = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) ROCKA[i] = D[i * 4 + 3]; }
     if (fire) { LAVA = mk(HW, HH); LAVA.getContext('2d').drawImage(fire, 0, 0, HW, HH); LAVAB = mk(HW / 10, HH / 10); LAVAB.getContext('2d').drawImage(fire, 0, 0, HW / 10, HH / 10); }
   }
+  // (build 672) LET THE LEVEL'S BIG PICTURES GO WHEN IT IS LEFT (owner: "system wide cleaning to downsize memory"): the oak,
+  // the wheat rows and the painted hill's bakes (about 100 MB) are set to nothing; begun again, preload() makes them afresh
+  // (the hill at once from the pictures it kept, so nothing is drawn without them)
+  const zero = c => { if (c && c.width) c.width = c.height = 0; };
+  function free() {
+    if (OAKP) { zero(OAKP.c); zero(OAKP.d); OAKP = null; oakLoading = null; }
+    if (WTILES) { for (const t of WTILES) { zero(t.fair); zero(t.dark); } WTILES = null; }
+    if (HILL && ROCKIM && !HFREED) { HILL.forEach(zero); [HILLV, LAVA, LAVAB, ROCKTEX].forEach(zero); HFREED = true; }
+  }
   function preload() {
+    if (HFREED && ROCKIM) paintHill(ROCKIM, FIREIM);
     loadOak(); if (!VILP) loadImg('village-far.webp').then(im => { if (im) VILP = im; }).catch(() => {});
     if (!loading) loading = Promise.all([Promise.all([loadImg('hill-rock.webp'), loadImg('hill-fire.webp')]).then(([r, f]) => { if (r) { build(); paintHill(r, f); } }), loadPack('wiseman', WIS).catch(() => {}), loadImg('gate-door.webp').then(im => { if (im) GDOOR = soften(im, 4, .7, false, .22); }), loadImg('goodwill-stand.webp').then(im => { if (im) GWST = im; }), loadImg('goodwill-reach.webp').then(im => { if (im) GWRE = im; }), loadImg('castle.webp').then(im => { if (im) { const c2 = mk(im.width, im.height), q = c2.getContext('2d'); q.setTransform(-1, 0, 0, 1, im.width, 0); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = 'rgb(120,100,94)'; q.fillRect(0, 0, im.width, im.height); q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0);
               // (build 456, owner: "mirror castle horiz so it faces the gate more ... integrate it into mountain more ... less pronounced"):
@@ -2381,5 +2393,5 @@ const HL = (() => {
   }
 
   // for testing: HL.peek() tells where the story is
-  return { on: false, show: false, hillPics: () => HILL, title, start, update, draw, touch, key, preload, lines: ALL, pt: k => k === 'pull' ? gwHandPt() : k === 'hill' ? hillPt() : k === 'hand' ? handPt() : k === 'sign' ? signPt() : k === 'oak' ? (OAKBOX ? [OAKBOX[0] + OAKBOX[2] * .3, OAKBOX[1] + OAKBOX[3] * .45] : null) : k === 'hid' ? (h => h ? [(h.x - cam.cx) * cam.z + VW / 2, cam.wl + h.y * cam.z] : null)(HIDDEN.find(h => !h.got)) : gatePt(), peek: () => ({ pull: pullT, castLook: +castLook.toFixed(2), gateT, ph, x: Math.round(C3.x), eggs: { roll: ROLL.map(r => [Math.round(r.x), Math.round(r.y), r.b]), liz: LIZ.map(L => L.st), hid: HIDDEN.map(h => h.got), birds: OBIRD.length, bird: OBIRD.map(b => [Math.round(b.x), Math.round(b.y), b.t]) }, stones: PATHR.map(r => [Math.round(r.x), Math.round(r.y), r.b]), vil: +vil.toFixed(2), reveal: +reveal.toFixed(2), stillT, zs, zT, Zw: +Zw.toFixed(2), farewell, kf: +(C3.kf || 0).toFixed(1), stand: C3.sd != null, wx: wise && Math.round(wise.x), ex: evan && evan.x != null ? Math.round(evan.x) : null, dark: +dark.toFixed(2), wise: wise && wise.mode, evan: evan && +evan.a.toFixed(2), knocks, cam: { ...cam }, hb: hillBox.map(v => Math.round(v * 100) / 100), boltT, bolt: bolt && bolt.map(l => [l[0], l[l.length - 1]].map(p => p.map(Math.round))) }) };
+  return { on: false, show: false, free, hillPics: () => HILL, title, start, update, draw, touch, key, preload, lines: ALL, pt: k => k === 'pull' ? gwHandPt() : k === 'hill' ? hillPt() : k === 'hand' ? handPt() : k === 'sign' ? signPt() : k === 'oak' ? (OAKBOX ? [OAKBOX[0] + OAKBOX[2] * .3, OAKBOX[1] + OAKBOX[3] * .45] : null) : k === 'hid' ? (h => h ? [(h.x - cam.cx) * cam.z + VW / 2, cam.wl + h.y * cam.z] : null)(HIDDEN.find(h => !h.got)) : gatePt(), peek: () => ({ pull: pullT, castLook: +castLook.toFixed(2), gateT, ph, x: Math.round(C3.x), eggs: { roll: ROLL.map(r => [Math.round(r.x), Math.round(r.y), r.b]), liz: LIZ.map(L => L.st), hid: HIDDEN.map(h => h.got), birds: OBIRD.length, bird: OBIRD.map(b => [Math.round(b.x), Math.round(b.y), b.t]) }, stones: PATHR.map(r => [Math.round(r.x), Math.round(r.y), r.b]), vil: +vil.toFixed(2), reveal: +reveal.toFixed(2), stillT, zs, zT, Zw: +Zw.toFixed(2), farewell, kf: +(C3.kf || 0).toFixed(1), stand: C3.sd != null, wx: wise && Math.round(wise.x), ex: evan && evan.x != null ? Math.round(evan.x) : null, dark: +dark.toFixed(2), wise: wise && wise.mode, evan: evan && +evan.a.toFixed(2), knocks, cam: { ...cam }, hb: hillBox.map(v => Math.round(v * 100) / 100), boltT, bolt: bolt && bolt.map(l => [l[0], l[l.length - 1]].map(p => p.map(Math.round))) }) };
 })();

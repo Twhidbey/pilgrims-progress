@@ -202,7 +202,7 @@ body.portrait:not(.playing) #rot{display:none}
   </div>
   <button id="snd" aria-label="Sound on or off">♪</button>
   <button id="autoWalk" aria-label="He walks on by himself"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
-  <div id="build">build 671 · Nov 30 2026</div>
+  <div id="build">build 672 · Nov 30 2026</div>
 </div></div>
 <div id="rot">Turn your phone sideways for a bigger picture</div>
 <div id="opening"><div class="ot">The Pilgrim&#8217;s Progress<div class="os">Touch to open the book</div></div></div>
@@ -1168,7 +1168,7 @@ function musTick() {
       s.start(t0, skip); v.srcs.push(s); if (v.srcs.length > 3) v.srcs.shift();
       v.next = t0 + d - MUS_XF; if (once) v.done = true;
     }
-    if (!on) { v.off = (v.off || 0) + 1; if (v.off > 120) { for (const s of v.srcs) try { s.stop(); } catch (e) {} v.g.disconnect(); delete musV[k]; } }
+    if (!on) { v.off = (v.off || 0) + 1; if (v.off > 120) { for (const s of v.srcs) try { s.stop(); } catch (e) {} v.g.disconnect(); delete musV[k]; if (k !== musCur) { delete musBuf[k]; delete musLoad[k]; } } }
     else v.off = 0;
   }
 }
@@ -2718,14 +2718,17 @@ function bookSync() { const T = { CHR, STD, TURN };
   for (const k in T) { const src = wantNB && NOBOOK[k].ready ? NOBOOK[k] : BK[k]; if (!src || !src.length) continue; for (let i = 0; i < src.length; i++) T[k][i] = src[i]; T[k].length = src.length; } }
 function nbLoad() { if (NOBOOK.loading) return; NOBOOK.loading = true; Promise.all([loadPack('christian-walk-nb', NOBOOK.CHR), loadPack('christian-stand-nb', NOBOOK.STD), loadPack('christian-turn-nb', NOBOOK.TURN)]).catch(() => {}).then(bookSync); }
 function bookless(on) { wantNB = on; if (on) nbLoad(); bookSync(); }
-function go3() { CR.on = false; CR.stop(); RM.on = false; RM.stop(); bookless(true); store.set(3); SL.on = false; SL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); HL.start(); }
-function go2() { CR.on = false; CR.stop(); RM.on = false; RM.stop(); bookless(true); store.set(2); HL.on = false; HL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); SL.start(); }
+// (build 672) THE OTHER LEVELS' PICTURES LET GO when a level begins (owner: "system wide cleaning to downsize memory"):
+// each level remakes its own bakes when it is begun again, so the phone holds only the level in play
+function freeLevels(keep) { try { if (keep !== 2 && SL.free) SL.free(); if (keep !== 3 && HL.free) HL.free(); if (keep !== 5 && CR.free) CR.free(); } catch (e) {} }
+function go3() { freeLevels(3); CR.on = false; CR.stop(); RM.on = false; RM.stop(); bookless(true); store.set(3); SL.on = false; SL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); HL.start(); }
+function go2() { freeLevels(2); CR.on = false; CR.stop(); RM.on = false; RM.stop(); bookless(true); store.set(2); HL.on = false; HL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); SL.start(); }
 // a room of Level 4 on its own (build 257, a preview: ?room=3)
-function go5() { CR.on = false; RM.on = false; RM.stop(); bookless(true); store.set(5); SL.on = false; SL.show = false; HL.on = false; HL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); CR.start(); }
-function goRoom(id) { if (!id || typeof id !== 'string') { id = new URLSearchParams(location.search).get('room') || 'door'; if (/^[1-7]$/.test(id)) id = 'r' + id; } dropPlace(); if (id === 'door') store.set(4); CR.on = false; CR.stop(); bookless(true); document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); RM.start(id); }
+function go5() { freeLevels(5); CR.on = false; RM.on = false; RM.stop(); bookless(true); store.set(5); SL.on = false; SL.show = false; HL.on = false; HL.show = false; document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); CR.start(); }
+function goRoom(id) { freeLevels(4); if (!id || typeof id !== 'string') { id = new URLSearchParams(location.search).get('room') || 'door'; if (/^[1-7]$/.test(id)) id = 'r' + id; } dropPlace(); if (id === 'door') store.set(4); CR.on = false; CR.stop(); bookless(true); document.getElementById('title').style.opacity = 0; setTimeout(() => { document.getElementById('title').style.display = 'none'; }, 900); RM.start(id); }
 const END1 = [...document.querySelectorAll('#endc h1, #endc p')].map(e => e.textContent);
 function start() {
-  bookless(false);
+  freeLevels(1); bookless(false);
   store.set(1); CR.on = false; CR.stop(); RM.on = false; RM.stop(); SL.on = false; SL.show = false; HL.on = false; HL.show = false; document.body.classList.remove('slough');
   document.querySelectorAll('#endc h1, #endc p').forEach((e, i) => { e.textContent = END1[i]; }); document.getElementById('on2').style.display = '';
   document.getElementById('chHome').textContent = 'Go home'; document.getElementById('chOn').textContent = 'Go on to the light';
@@ -2960,8 +2963,8 @@ document.getElementById('on2').onclick = () => SL.on ? go3() : HL.on ? goRoom('d
   for (const [who, txt] of INTRO) vox(who, txt);          // the first words, ready before Begin is pressed
 })();
 </script>
-<script src="slough.js?v=662"></script>
-<script src="hill.js?v=662"></script>
+<script src="slough.js?v=672"></script>
+<script src="hill.js?v=672"></script>
 <script src="rooms-outside.js?v=671"></script>
 <script src="room1.js?v=671"></script>
 <script src="room2.js?v=671"></script>
@@ -2974,7 +2977,7 @@ document.getElementById('on2').onclick = () => SL.on ? go3() : HL.on ? goRoom('d
 <script src="heaven.js?v=547"></script>
 <script src="moments.js?v=663"></script>
 <script src="keepsakes.js?v=663"></script>
-<script src="cross.js?v=671"></script>
+<script src="cross.js?v=672"></script>
 <script src="editor.js?v=663"></script>
 </body>
 </html>
